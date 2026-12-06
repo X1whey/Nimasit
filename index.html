@@ -3,98 +3,503 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AnimeHub</title>
+<title>Nimasit — AnimeHub</title>
 <style>
-  *{box-sizing:border-box}
-  body{font-family:system-ui,sans-serif;margin:0;background:#0d0d14;color:#ececf1;min-height:100vh;display:flex;flex-direction:column}
-  header{display:flex;gap:10px;align-items:center;padding:12px 16px;background:#171722;flex-wrap:wrap}
-  header h1{font-size:1.3rem;margin:0 auto 0 0}
-  input,button,select{font:inherit;padding:8px 12px;border-radius:8px;border:none;background:#21212f;color:inherit}
-  select{padding:8px 10px}
-  button{cursor:pointer}
-  button:disabled{opacity:.4;cursor:default}
-  button.primary{background:#7b5cff;color:#fff}
-  main{padding:16px;max-width:1000px;width:100%;margin:0 auto;flex:1}
-  .item{background:#171722;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
-  .muted{color:#8b8ba0;font-size:.85rem}
-  #player{width:100%;max-height:70vh;background:#000;border-radius:12px;display:block}
-  .eps button{margin:4px 4px 4px 0}
-  .hidden{display:none!important}
-  #authBox{background:#171722;padding:16px;border-radius:12px;max-width:360px;margin:0 0 16px auto;display:flex;flex-direction:column;gap:8px}
-  a{color:#a894ff}
-  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-  .pager{display:flex;gap:12px;align-items:center;justify-content:center;margin:16px 0}
-  .st button{padding:5px 9px;font-size:.8rem;margin:8px 6px 0 0}
-  textarea{background:#21212f;color:inherit;border:none;border-radius:8px;padding:8px;font:inherit;width:100%;max-width:600px}
-  footer{text-align:center;padding:20px;font-size:.85rem}
+  :root {
+    --bg-0: #070912;
+    --bg-1: #0e1326;
+    --glass: rgba(255, 255, 255, 0.07);
+    --glass-strong: rgba(255, 255, 255, 0.11);
+    --glass-hover: rgba(255, 255, 255, 0.15);
+    --border: rgba(255, 255, 255, 0.16);
+    --highlight: rgba(255, 255, 255, 0.28);
+    --text: #f3f5fc;
+    --muted: rgba(226, 231, 248, 0.68);
+    --accent: #7b61ff;
+    --accent-2: #38bdf8;
+    --danger: #fb7185;
+    --radius-lg: 22px;
+    --radius-md: 15px;
+    --radius-sm: 11px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+    background: var(--bg-0);
+    overflow-x: hidden;
+  }
+
+  /* Живой фон жидкого стекла */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(650px circle at 12% 10%, rgba(123, 97, 255, 0.30), transparent 60%),
+      radial-gradient(580px circle at 88% 18%, rgba(56, 189, 248, 0.22), transparent 58%),
+      radial-gradient(620px circle at 50% 95%, rgba(168, 85, 247, 0.18), transparent 65%),
+      linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(22px) saturate(155%);
+    -webkit-backdrop-filter: blur(22px) saturate(155%);
+    border: 1px solid var(--border);
+    box-shadow:
+      inset 0 1px 0 var(--highlight),
+      0 14px 36px rgba(0, 0, 0, 0.38);
+  }
+
+  header {
+    position: sticky;
+    top: 10px;
+    z-index: 20;
+    width: min(1120px, calc(100% - 24px));
+    margin: 12px auto 0;
+    padding: 12px 16px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  header h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 auto 0 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge-glass {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(123, 97, 255, 0.35), rgba(56, 189, 248, 0.28));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+  }
+
+  input, button, select, textarea {
+    font: inherit;
+    color: inherit;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    outline: none;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+  }
+
+  input, select, textarea {
+    padding: 9px 12px;
+  }
+
+  select option {
+    background: #14192e;
+    color: #f3f5fc;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: rgba(123, 97, 255, 0.75);
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  button {
+    padding: 8px 13px;
+    cursor: pointer;
+    font-weight: 500;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  button:hover:not(:disabled) {
+    background: var(--glass-hover);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  button:disabled {
+    opacity: 0.38;
+    cursor: default;
+  }
+
+  button.primary {
+    background: linear-gradient(135deg, rgba(123, 97, 255, 0.85), rgba(56, 189, 248, 0.65));
+    border-color: rgba(255, 255, 255, 0.32);
+    color: #fff;
+    font-weight: 600;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      0 8px 20px rgba(123, 97, 255, 0.32);
+  }
+
+  button.primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  main {
+    width: min(1120px, calc(100% - 24px));
+    margin: 16px auto 0;
+    flex: 1;
+  }
+
+  .muted {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .error-text {
+    color: var(--danger);
+    font-size: 0.86rem;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  a {
+    color: #9dd6ff;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  #authBox {
+    padding: 16px;
+    border-radius: var(--radius-md);
+    max-width: 380px;
+    margin: 0 0 16px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .toolbar {
+    padding: 14px;
+    border-radius: var(--radius-lg);
+    margin-bottom: 16px;
+  }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .section-title {
+    margin: 18px 0 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    border-radius: var(--radius-md);
+    padding: 12px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .poster {
+    width: 82px;
+    height: 118px;
+    object-fit: cover;
+    border-radius: 11px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    cursor: pointer;
+  }
+
+  .poster-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+    padding: 6px;
+  }
+
+  .card-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .card-title {
+    font-weight: 700;
+    font-size: 0.98rem;
+    line-height: 1.3;
+    cursor: pointer;
+    margin-bottom: 4px;
+    word-break: break-word;
+  }
+
+  .card-title:hover {
+    color: #b7a8ff;
+  }
+
+  .meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .genres {
+    margin-top: 6px;
+    font-size: 0.76rem;
+    color: rgba(226, 231, 248, 0.78);
+  }
+
+  .st {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .st button {
+    padding: 5px 9px;
+    font-size: 0.76rem;
+    border-radius: 9px;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .pager {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    margin: 20px 0;
+  }
+
+  /* Экран просмотра и карточки */
+  .watch-panel {
+    padding: 18px;
+    border-radius: var(--radius-lg);
+  }
+
+  .detail-hero {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 14px 0 18px;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .detail-poster {
+    width: 132px;
+    height: 188px;
+    object-fit: cover;
+    border-radius: 13px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .detail-desc {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: rgba(243, 245, 252, 0.88);
+    max-height: 160px;
+    overflow-y: auto;
+  }
+
+  #player {
+    width: 100%;
+    max-height: 68vh;
+    background: #04060c;
+    border-radius: var(--radius-md);
+    display: block;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .eps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .eps button {
+    padding: 6px 11px;
+    font-size: 0.82rem;
+  }
+
+  textarea {
+    width: 100%;
+    max-width: 680px;
+    resize: vertical;
+  }
+
+  .comment-item {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .comment-item p {
+    margin: 6px 0 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  footer {
+    text-align: center;
+    padding: 22px 12px 28px;
+    font-size: 0.84rem;
+  }
+
+  @media (max-width: 600px) {
+    header {
+      top: 6px;
+      width: calc(100% - 16px);
+      padding: 10px 12px;
+    }
+    main {
+      width: calc(100% - 16px);
+    }
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>
 </head>
 <body>
+<div class="ambient"></div>
 
-<header>
-  <h1>🎌 AnimeHub</h1>
+<header class="glass">
+  <h1>🎌 Nimasit <span class="badge-glass">Liquid Glass</span></h1>
   <span id="who" class="muted">Гость</span>
   <button id="authToggle">Войти</button>
   <button id="logoutBtn" class="hidden">Выйти</button>
 </header>
 
 <main>
-  <div id="authBox" class="hidden">
-    <input id="email" type="email" placeholder="Email">
-    <input id="password" type="password" placeholder="Пароль (мин. 6 символов)">
-    <button class="primary" id="signInBtn">Войти</button>
-    <button id="signUpBtn">Регистрация</button>
-    <p id="authMsg" class="muted"></p>
+  <div id="authBox" class="glass hidden">
+    <input id="email" type="email" autocomplete="email" placeholder="Email">
+    <input id="password" type="password" autocomplete="current-password" placeholder="Пароль (мин. 6 символов)">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="primary" id="signInBtn" style="flex:1">Войти</button>
+      <button id="signUpBtn" style="flex:1">Регистрация</button>
+    </div>
+    <p id="authMsg" class="muted" style="margin:0"></p>
   </div>
 
   <div id="searchBox">
-    <input id="q" type="search" placeholder="Поиск аниме" style="width:100%;max-width:420px">
-    <div id="results" style="margin-top:14px"></div>
-
-    <div class="filters">
-      <select id="fKind">
-        <option value="tv">Сериалы</option>
-        <option value="movie">Фильмы</option>
-        <option value="ova">OVA</option>
-        <option value="ona">ONA</option>
-      </select>
-      <select id="fStatus">
-        <option value="">Любой статус</option>
-        <option value="ongoing">Выходит</option>
-        <option value="released">Вышло</option>
-        <option value="anons">Анонс</option>
-      </select>
-      <select id="fOrder">
-        <option value="popularity">По популярности</option>
-        <option value="ranked">По рейтингу</option>
-        <option value="aired_on">Новинки</option>
-      </select>
+    <div class="toolbar glass">
+      <input id="q" type="search" placeholder="Поиск аниме по названию…" style="width:100%;max-width:460px">
+      <div class="filters">
+        <select id="fKind">
+          <option value="tv">Сериалы</option>
+          <option value="movie">Фильмы</option>
+          <option value="ova">OVA</option>
+          <option value="ona">ONA</option>
+        </select>
+        <select id="fStatus">
+          <option value="">Любой статус</option>
+          <option value="ongoing">Выходит</option>
+          <option value="released">Вышло</option>
+          <option value="anons">Анонс</option>
+        </select>
+        <select id="fOrder">
+          <option value="popularity">По популярности</option>
+          <option value="ranked">По рейтингу</option>
+          <option value="aired_on">Новинки</option>
+        </select>
+      </div>
     </div>
-    <div id="catalog"></div>
+
+    <div id="resultsWrap" class="hidden">
+      <div class="section-title">Результаты поиска</div>
+      <div id="results" class="grid"></div>
+    </div>
+
+    <div class="section-title">Каталог</div>
+    <div id="catalog" class="grid"></div>
     <div class="pager">
-      <button id="prev">←</button><span id="pageNo">1</span><button id="next">→</button>
+      <button id="prev">←</button>
+      <span id="pageNo" class="badge-glass">1</span>
+      <button id="next">→</button>
     </div>
   </div>
 
-  <div id="watchBox" class="hidden">
-    <button id="backBtn">← К поиску</button>
-    <h2 id="watchTitle"></h2>
-    <video id="player" controls playsinline></video>
-    <div class="eps" id="eps"></div>
+  <div id="watchBox" class="glass watch-panel hidden">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button id="backBtn">← К каталогу</button>
+      <a id="shikiLink" href="https://shikimori.one" target="_blank" rel="noopener noreferrer">Открыть на Shikimori ↗</a>
+    </div>
+
+    <div class="detail-hero">
+      <img id="detailPoster" class="detail-poster hidden" alt="Постер">
+      <div style="flex:1;min-width:220px">
+        <h2 id="watchTitle" style="margin:0 0 6px"></h2>
+        <div id="detailMeta" class="meta"></div>
+        <div id="detailGenres" class="genres"></div>
+        <div id="detailStatuses" class="st"></div>
+        <div id="detailDesc" class="detail-desc hidden"></div>
+      </div>
+    </div>
+
+    <div id="playerSection">
+      <video id="player" controls playsinline></video>
+      <div class="eps" id="eps"></div>
+    </div>
     <p class="muted" id="status"></p>
 
-    <section style="margin-top:20px">
-      <h3>Комментарии</h3>
-      <textarea id="commentText" maxlength="1000" rows="3" placeholder="Ваш комментарий"></textarea>
+    <section style="margin-top:22px">
+      <h3 style="margin:0 0 10px">Комментарии</h3>
+      <textarea id="commentText" maxlength="1000" rows="3" placeholder="Напишите комментарий к тайтлу…"></textarea>
       <br>
-      <button id="postComment" class="primary" style="margin:8px 0">Отправить</button>
+      <button id="postComment" class="primary" style="margin:10px 0 4px">Отправить</button>
+      <p id="commentMsg" class="muted" style="margin:4px 0 0"></p>
       <div id="comments"></div>
     </section>
   </div>
 </main>
 
 <footer class="muted">
-  Данные каталога: <a href="https://shikimori.one" target="_blank" rel="noopener">Shikimori</a>
+  Данные каталога: <a href="https://shikimori.one" target="_blank" rel="noopener noreferrer">Shikimori</a>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
@@ -102,29 +507,72 @@
 <script>
 /* ===== НАСТРОЙКИ ===== */
 const SUPABASE_URL = 'https://zrvwznrhabbxxchkrfnc.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_YlxUXXoGLOvWYphKGX3v5g_NEL3QA4B';   // вставьте ключ только в файл на своём компьютере
-const VIDEO_BASE   = 'https://pub-xxxx.r2.dev';    // публичный адрес бакета R2, без слеша в конце
+const SUPABASE_KEY = 'sb_publishable_YlxUXXoGLOvWYphKGX3v5g_NEL3QA4B';
+const VIDEO_BASE   = 'https://pub-xxxx.r2.dev'; // замените на реальный публичный URL бакета без слеша на конце
+const SHIKI_ORIGIN = 'https://shikimori.one';
 
-// Тайтлы с видео. Ключ — id тайтла на Shikimori, folder — папка в R2, episodes — число серий.
-// Пример: 1: { folder: 'title1', episodes: 12 },
+// Тайтлы с видео. Ключ — id тайтла на Shikimori, folder — папка в хранилище, episodes — число серий.
+// Пример: 20: { folder: 'naruto', episodes: 220 },
 const MEDIA = {};
 
 /* ===== ИНИЦИАЛИЗАЦИЯ ===== */
 const API = `${SUPABASE_URL}/functions/v1/shiki`;
 const supa = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const STATUSES = { watching:'Смотрю', planned:'Запланировано', completed:'Просмотрено', dropped:'Брошено' };
-const myLists  = {};          // title_id -> статус текущего пользователя
-const titles   = new Map();   // id -> данные тайтла, нужны для заголовка плеера
-const cat      = { page: 1, kind: 'tv', status: '', order: 'popularity', limit: 20 };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
 
-let user = null;      // текущий пользователь
-let hls = null;       // экземпляр hls.js
-let cur = null;       // {id, ep, key, done} — что сейчас играет
+function cleanText(raw) {
+  if (!raw) return '';
+  return String(raw)
+    .replace(/\[character=\d+[^\]]*\]/gi, '')
+    .replace(/\[anime=\d+[^\]]*\]/gi, '')
+    .replace(/\[manga=\d+[^\]]*\]/gi, '')
+    .replace(/\[\/?(b|i|u|s|quote|code|spoiler|url[^\]]*)\]/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getPosterUrl(anime) {
+  const candidates = [
+    anime?.poster?.mainUrl,
+    anime?.poster?.originalUrl,
+    anime?.poster?.previewUrl,
+    anime?.image?.original ? `${SHIKI_ORIGIN}${anime.image.original}` : '',
+    anime?.image?.preview ? `${SHIKI_ORIGIN}${anime.image.preview}` : ''
+  ];
+  const found = candidates.find(u => typeof u === 'string' && u.trim().length > 0);
+  if (!found) return '';
+  return found.startsWith('http') ? found : `${SHIKI_ORIGIN}${found}`;
+}
+
+function getGenresText(anime) {
+  if (!Array.isArray(anime?.genres) || !anime.genres.length) return '';
+  return anime.genres.map(g => (typeof g === 'string' ? g : (g.russian || g.name))).filter(Boolean).join(', ');
+}
+
+function hasConfiguredVideoBase() {
+  return Boolean(VIDEO_BASE) && !VIDEO_BASE.includes('pub-xxxx.r2.dev');
+}
+
+const STATUSES = {
+  watching: 'Смотрю',
+  planned: 'В планах',
+  completed: 'Просмотрено',
+  dropped: 'Брошено'
+};
+
+const myLists = {};
+const titles = new Map();
+const cat = { page: 1, kind: 'tv', status: '', order: 'popularity', limit: 20 };
+
+let user = null;
+let hls = null;
+let cur = null;      // { id, ep, key, done }
 let lastSave = 0;
-let curTitle = null;  // id тайтла, открытого в плеере
+let curTitle = null; // числовой id открытого тайтла
 let searchTimer;
 
 /* ===== АВТОРИЗАЦИЯ ===== */
@@ -134,41 +582,54 @@ supa.auth.onAuthStateChange((_event, session) => {
   $('authToggle').classList.toggle('hidden', !!user);
   $('logoutBtn').classList.toggle('hidden', !user);
   $('authBox').classList.add('hidden');
-
-  // Загружаем статусы отдельно, без await внутри обработчика авторизации
   setTimeout(loadMyLists, 0);
 });
 
 async function loadMyLists() {
   for (const k in myLists) delete myLists[k];
   if (user) {
-    const { data } = await supa.from('user_lists').select('title_id, status');  // RLS вернёт только свои записи
-    (data || []).forEach(r => myLists[r.title_id] = r.status);
+    const { data, error } = await supa.from('user_lists').select('title_id, status');
+    if (!error) {
+      (data || []).forEach(r => { myLists[r.title_id] = r.status; });
+    }
   }
   refreshStatusButtons();
 }
 
-$('authToggle').onclick = () => $('authBox').classList.toggle('hidden');
-$('logoutBtn').onclick  = () => supa.auth.signOut();
+$('authToggle').onclick = () => {
+  $('authMsg').textContent = '';
+  $('authBox').classList.toggle('hidden');
+};
+
+$('logoutBtn').onclick = async () => {
+  await supa.auth.signOut();
+};
 
 $('signUpBtn').onclick = async () => {
-  const { error } = await supa.auth.signUp({
-    email: $('email').value.trim(),
-    password: $('password').value
-  });
-  $('authMsg').textContent = error ? error.message
+  const email = $('email').value.trim();
+  const password = $('password').value;
+  if (!email || password.length < 6) {
+    $('authMsg').textContent = 'Введите корректный email и пароль не короче 6 символов.';
+    return;
+  }
+  const { error } = await supa.auth.signUp({ email, password });
+  $('authMsg').textContent = error
+    ? error.message
     : 'Регистрация создана. Если включено подтверждение, проверьте почту.';
 };
 
 $('signInBtn').onclick = async () => {
-  const { error } = await supa.auth.signInWithPassword({
-    email: $('email').value.trim(),
-    password: $('password').value
-  });
+  const email = $('email').value.trim();
+  const password = $('password').value;
+  if (!email || !password) {
+    $('authMsg').textContent = 'Введите email и пароль.';
+    return;
+  }
+  const { error } = await supa.auth.signInWithPassword({ email, password });
   $('authMsg').textContent = error ? error.message : '';
 };
 
-/* ===== API ЧЕРЕЗ EDGE FUNCTION (с кешем) ===== */
+/* ===== API ЧЕРЕЗ EDGE FUNCTION ===== */
 async function apiGet(params) {
   const r = await fetch(`${API}?${new URLSearchParams(params)}`, {
     headers: { apikey: SUPABASE_KEY }
@@ -177,36 +638,59 @@ async function apiGet(params) {
   return r.json();
 }
 
-/* ===== ОТОБРАЖЕНИЕ СПИСКА ===== */
+/* ===== КАРТОЧКИ И СПИСКИ ===== */
+function renderPosterHtml(anime, cls = 'poster') {
+  const url = getPosterUrl(anime);
+  const label = esc(anime.russian || anime.name || 'Постер');
+  if (!url) {
+    return `<div class="${cls} poster-fallback">${label}</div>`;
+  }
+  return `<img class="${cls}" src="${esc(url)}" alt="${label}" loading="lazy" onerror="this.outerHTML='<div class=&quot;${cls} poster-fallback&quot;>Нет постера</div>'">`;
+}
+
+function statusButtonsHtml(tid) {
+  return Object.entries(STATUSES).map(([k, v]) =>
+    `<button data-status="${k}" data-tid="${tid}" class="${myLists[tid] === k ? 'primary' : ''}">${v}</button>`
+  ).join('');
+}
+
 function renderItems(list, box) {
-  list.forEach(a => titles.set(a.id, a));
-  box.innerHTML = list.map(a => {
+  const items = Array.isArray(list) ? list : [];
+  items.forEach(a => titles.set(Number(a.id), a));
+
+  box.innerHTML = items.map(a => {
+    const id = Number(a.id);
     const title = a.russian || a.name;
-    const play = MEDIA[a.id]
-      ? `<button class="primary" data-play="${a.id}">▶ Смотреть</button>`
-      : '<span class="muted">Видео нет</span>';
-    const statusBtns = Object.entries(STATUSES).map(([k, v]) =>
-      `<button data-status="${k}" data-tid="${a.id}" class="${myLists[a.id] === k ? 'primary' : ''}">${v}</button>`
-    ).join('');
+    const year = (a.aired_on || '').slice(0, 4) || '—';
+    const score = a.score && Number(a.score) > 0 ? `★ ${a.score}` : '★ —';
+    const epsTotal = a.episodes ? `${a.episodes} эп.` : '? эп.';
+    const genres = getGenresText(a);
+    const playBtn = MEDIA[id]
+      ? `<button class="primary" data-play="${id}">▶ Смотреть</button>`
+      : `<button data-open="${id}">Карточка</button>`;
+
     return `
-    <div class="item">
-      <div style="flex:1;min-width:200px">
-        <b>${esc(title)}</b>
-        <div class="muted">${esc(a.name)} • ${esc(a.kind)} • ${esc((a.aired_on || '').slice(0, 4))} •
-          ★ ${esc(a.score)} • ${a.episodes || '?'} эп.${a.genres?.length ? ' • ' + esc(a.genres.join(', ')) : ''}</div>
-        <div class="st">${statusBtns}</div>
-      </div>
-      <div style="display:flex;gap:10px;align-items:center">
-        <a href="https://shikimori.one${esc(a.url)}" target="_blank" rel="noopener">Страница</a>
-        ${play}
-      </div>
-    </div>`;
+      <article class="card glass">
+        <div data-open="${id}">${renderPosterHtml(a)}</div>
+        <div class="card-body">
+          <div class="card-title" data-open="${id}">${esc(title)}</div>
+          <div class="meta">${esc(a.name)}</div>
+          <div class="meta">${esc(a.kind || 'anime')} • ${esc(year)} • ${esc(score)} • ${esc(epsTotal)}</div>
+          ${genres ? `<div class="genres">${esc(genres)}</div>` : ''}
+          <div class="st">${statusButtonsHtml(id)}</div>
+          <div class="card-actions">
+            ${playBtn}
+            <a href="${SHIKI_ORIGIN}${esc(a.url || `/animes/${id}`)}" target="_blank" rel="noopener noreferrer">Shikimori</a>
+          </div>
+        </div>
+      </article>
+    `;
   }).join('') || '<p class="muted">Ничего не найдено</p>';
 }
 
-/* ===== КАТАЛОГ ===== */
+/* ===== КАТАЛОГ И ПОИСК ===== */
 async function loadCatalog() {
-  $('catalog').innerHTML = '<p class="muted">Загрузка…</p>';
+  $('catalog').innerHTML = '<p class="muted">Загрузка каталога…</p>';
   try {
     const params = { page: cat.page, limit: cat.limit, kind: cat.kind, order: cat.order };
     if (cat.status) params.status = cat.status;
@@ -214,9 +698,9 @@ async function loadCatalog() {
     renderItems(list, $('catalog'));
     $('pageNo').textContent = cat.page;
     $('prev').disabled = cat.page <= 1;
-    $('next').disabled = list.length < cat.limit;
+    $('next').disabled = !Array.isArray(list) || list.length < cat.limit;
   } catch (e) {
-    $('catalog').innerHTML = `<p class="muted">Ошибка: ${esc(e.message)}</p>`;
+    $('catalog').innerHTML = `<p class="error-text">Ошибка загрузки каталога: ${esc(e.message)}</p>`;
   }
 }
 
@@ -226,126 +710,261 @@ $('fOrder').onchange  = e => { cat.order = e.target.value;  cat.page = 1; loadCa
 $('prev').onclick = () => { if (cat.page > 1) { cat.page--; loadCatalog(); } };
 $('next').onclick = () => { cat.page++; loadCatalog(); };
 
-/* ===== ПОИСК ===== */
 $('q').addEventListener('input', e => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => search(e.target.value.trim()), 400);
+  searchTimer = setTimeout(() => search(e.target.value.trim()), 380);
 });
 
 async function search(q) {
+  const wrap = $('resultsWrap');
   const box = $('results');
-  if (q.length < 2) { box.innerHTML = ''; return; }
+  if (q.length < 2) {
+    wrap.classList.add('hidden');
+    box.innerHTML = '';
+    return;
+  }
+  wrap.classList.remove('hidden');
   box.innerHTML = '<p class="muted">Ищем…</p>';
   try {
-    renderItems(await apiGet({ search: q, limit: 12 }), box);
+    const list = await apiGet({ search: q, limit: 12 });
+    renderItems(list, box);
   } catch (e) {
-    box.innerHTML = `<p class="muted">Ошибка: ${esc(e.message)}</p>`;
+    box.innerHTML = `<p class="error-text">Ошибка поиска: ${esc(e.message)}</p>`;
   }
 }
 
-/* ===== КЛИКИ: плеер и статусы ===== */
+/* ===== КЛИКИ ПО СТРАНИЦЕ ===== */
 document.addEventListener('click', e => {
   const st = e.target.closest('[data-status]');
-  if (st) return setStatus(st.dataset.tid, st.dataset.status);
+  if (st) {
+    e.stopPropagation();
+    return setStatus(st.dataset.tid, st.dataset.status);
+  }
 
   const pl = e.target.closest('[data-play]');
   if (pl) {
-    const t = titles.get(+pl.dataset.play);
-    openWatch(pl.dataset.play, 1, t ? (t.russian || t.name) : '');
+    e.stopPropagation();
+    const id = Number(pl.dataset.play);
+    const t = titles.get(id);
+    return openTitleView(id, t ? (t.russian || t.name) : `Аниме #${id}`, true);
+  }
+
+  const op = e.target.closest('[data-open]');
+  if (op) {
+    const id = Number(op.dataset.open);
+    const t = titles.get(id);
+    return openTitleView(id, t ? (t.russian || t.name) : `Аниме #${id}`, false);
   }
 });
 
 /* ===== СТАТУСЫ ===== */
 async function setStatus(tid, status) {
-  if (!user) { $('authBox').classList.remove('hidden'); return; }
-  const id = +tid;
-  const same = myLists[id] === status;   // повторный клик снимает статус
+  if (!user) {
+    $('authMsg').textContent = 'Войдите в аккаунт, чтобы сохранять списки.';
+    $('authBox').classList.remove('hidden');
+    return;
+  }
+  const id = Number(tid);
+  const same = myLists[id] === status;
 
   if (same) {
     const { error } = await supa.from('user_lists').delete().eq('title_id', id);
-    if (error) return alert(error.message);
+    if (error) {
+      $('status').textContent = 'Ошибка удаления статуса: ' + error.message;
+      return;
+    }
     delete myLists[id];
   } else {
     const { error } = await supa.from('user_lists').upsert(
-      { user_id: user.id, title_id: id, status }, { onConflict: 'user_id,title_id' });
-    if (error) return alert(error.message);
+      { user_id: user.id, title_id: id, status },
+      { onConflict: 'user_id,title_id' }
+    );
+    if (error) {
+      $('status').textContent = 'Ошибка сохранения статуса: ' + error.message;
+      return;
+    }
     myLists[id] = status;
   }
   refreshStatusButtons();
 }
 
 function refreshStatusButtons() {
-  document.querySelectorAll('[data-status]').forEach(b =>
-    b.classList.toggle('primary', myLists[b.dataset.tid] === b.dataset.status));
+  document.querySelectorAll('[data-status]').forEach(b => {
+    const tid = Number(b.dataset.tid);
+    b.classList.toggle('primary', myLists[tid] === b.dataset.status);
+  });
 }
 
-/* ===== ПЛЕЕР ===== */
-function openWatch(id, ep, title) {
-  const m = MEDIA[id];
-  if (!m) return;
-  curTitle = +id;
+/* ===== КАРТОЧКА ТАЙТЛА И ПЛЕЕР ===== */
+function bindPlayerEventsOnce() {
+  const video = $('player');
+
+  video.addEventListener('loadedmetadata', () => {
+    if (cur && typeof cur.resumeSec === 'number' && cur.resumeSec > 5 && !cur.done) {
+      video.currentTime = cur.resumeSec;
+      cur.resumeSec = null;
+    }
+  });
+
+  video.addEventListener('timeupdate', () => {
+    if (!cur || !video.duration) return;
+    if (Math.abs(video.currentTime - lastSave) >= 10) {
+      lastSave = video.currentTime;
+      saveProgress();
+    }
+  });
+
+  video.addEventListener('pause', () => {
+    saveProgress();
+  });
+
+  video.addEventListener('ended', () => {
+    saveProgress();
+    if (!cur) return;
+    const m = MEDIA[cur.id];
+    if (m && cur.ep < m.episodes) {
+      playEp(cur.id, cur.ep + 1);
+    }
+  });
+}
+
+bindPlayerEventsOnce();
+
+function openTitleView(id, title, autoPlay) {
+  const numId = Number(id);
+  const anime = titles.get(numId) || { id: numId, name: title, russian: title };
+  curTitle = numId;
+
   $('searchBox').classList.add('hidden');
   $('watchBox').classList.remove('hidden');
-  $('watchTitle').textContent = title;
-  $('eps').innerHTML = Array.from({ length: m.episodes }, (_, i) =>
-    `<button data-ep="${i + 1}">Серия ${i + 1}</button>`).join('');
-  playEp(id, ep);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  const displayTitle = anime.russian || anime.name || title;
+  $('watchTitle').textContent = displayTitle;
+  $('shikiLink').href = `${SHIKI_ORIGIN}${anime.url || `/animes/${numId}`}`;
+
+  const posterUrl = getPosterUrl(anime);
+  const posterEl = $('detailPoster');
+  if (posterUrl) {
+    posterEl.src = posterUrl;
+    posterEl.alt = displayTitle;
+    posterEl.classList.remove('hidden');
+  } else {
+    posterEl.removeAttribute('src');
+    posterEl.classList.add('hidden');
+  }
+
+  const year = (anime.aired_on || '').slice(0, 4) || '—';
+  const score = anime.score && Number(anime.score) > 0 ? `★ ${anime.score}` : '★ —';
+  const epsInfo = anime.episodes ? `${anime.episodes} эп.` : 'эп. неизвестно';
+  $('detailMeta').textContent = `${anime.name || ''} • ${anime.kind || 'anime'} • ${year} • ${score} • ${epsInfo}`;
+
+  const genres = getGenresText(anime);
+  $('detailGenres').textContent = genres ? `Жанры: ${genres}` : '';
+
+  const desc = cleanText(anime.description || '');
+  const descEl = $('detailDesc');
+  if (desc) {
+    descEl.textContent = desc;
+    descEl.classList.remove('hidden');
+  } else {
+    descEl.textContent = '';
+    descEl.classList.add('hidden');
+  }
+
+  $('detailStatuses').innerHTML = statusButtonsHtml(numId);
+  refreshStatusButtons();
+
+  const mediaCfg = MEDIA[numId];
+  if (mediaCfg && hasConfiguredVideoBase()) {
+    $('playerSection').classList.remove('hidden');
+    $('eps').innerHTML = Array.from({ length: mediaCfg.episodes }, (_, i) =>
+      `<button data-ep="${i + 1}">Серия ${i + 1}</button>`
+    ).join('');
+    if (autoPlay || !cur || cur.id !== numId) {
+      playEp(numId, 1);
+    }
+  } else {
+    stopPlayer();
+    $('playerSection').classList.add('hidden');
+    $('eps').innerHTML = '';
+    $('status').textContent = mediaCfg
+      ? 'Укажите реальный VIDEO_BASE в настройках, чтобы включить воспроизведение.'
+      : 'Видеопоток для этого тайтла пока не добавлен в MEDIA.';
+  }
+
   loadComments();
 }
 
 $('eps').addEventListener('click', e => {
   const b = e.target.closest('[data-ep]');
   if (!b || !cur) return;
-  playEp(cur.id, +b.dataset.ep);
+  playEp(cur.id, Number(b.dataset.ep));
 });
 
 async function playEp(id, ep) {
-  const m = MEDIA[id];
-  const key = `${id}_${ep}`;
+  const numId = Number(id);
+  const epNum = Number(ep);
+  const m = MEDIA[numId];
+  if (!m || !hasConfiguredVideoBase()) return;
+
+  const key = `${numId}_${epNum}`;
   const saved = await loadProgress(key);
-  cur = { id, ep, key, done: !!saved?.done };
+  cur = {
+    id: numId,
+    ep: epNum,
+    key,
+    done: Boolean(saved?.done),
+    resumeSec: saved && saved.time_sec > 5 && !saved.done ? Number(saved.time_sec) : null
+  };
   lastSave = 0;
 
   const video = $('player');
-  const src = `${VIDEO_BASE}/${m.folder}/ep${ep}/index.m3u8`;
+  const src = `${VIDEO_BASE.replace(/\/+$/, '')}/${m.folder}/ep${epNum}/index.m3u8`;
 
-  if (hls) { hls.destroy(); hls = null; }
+  if (hls) {
+    hls.destroy();
+    hls = null;
+  }
+
   if (window.Hls && Hls.isSupported()) {
     hls = new Hls();
     hls.loadSource(src);
     hls.attachMedia(video);
+    hls.on(Hls.Events.ERROR, (_ev, data) => {
+      if (data?.fatal) {
+        $('status').textContent = 'Не удалось загрузить видеопоток (проверьте ссылку и CORS).';
+      }
+    });
   } else {
-    video.src = src;   // Safari и iPhone умеют HLS сами
+    video.src = src;
   }
 
-  video.onloadedmetadata = () => {
-    if (saved && saved.time_sec > 5 && !saved.done) video.currentTime = saved.time_sec;
-  };
-  video.ontimeupdate = () => {
-    if (Math.abs(video.currentTime - lastSave) >= 10) {
-      lastSave = video.currentTime;
-      saveProgress();
-    }
-  };
-  video.onpause = () => saveProgress();
-  video.onended = () => {
-    saveProgress();
-    if (ep < m.episodes) playEp(id, ep + 1);
-  };
+  document.querySelectorAll('#eps button').forEach(b => {
+    b.classList.toggle('primary', Number(b.dataset.ep) === epNum);
+  });
 
-  document.querySelectorAll('#eps button').forEach(b =>
-    b.classList.toggle('primary', +b.dataset.ep === ep));
-  $('status').textContent = user ? '' : 'Войдите, чтобы сохранять прогресс просмотра.';
+  $('status').textContent = user
+    ? `Серия ${epNum} из ${m.episodes}`
+    : `Серия ${epNum} из ${m.episodes} • Войдите, чтобы сохранять прогресс.`;
+}
+
+function stopPlayer() {
+  const video = $('player');
+  video.pause();
+  if (hls) {
+    hls.destroy();
+    hls = null;
+  }
+  video.removeAttribute('src');
+  video.load();
+  cur = null;
+  lastSave = 0;
 }
 
 $('backBtn').onclick = () => {
   saveProgress();
-  const video = $('player');
-  video.pause();
-  if (hls) { hls.destroy(); hls = null; }
-  video.removeAttribute('src');
-  video.load();
-  cur = null;
+  stopPlayer();
   curTitle = null;
   $('watchBox').classList.add('hidden');
   $('searchBox').classList.remove('hidden');
@@ -354,7 +973,8 @@ $('backBtn').onclick = () => {
 /* ===== ПРОГРЕСС (Supabase) ===== */
 async function loadProgress(key) {
   if (!user) return null;
-  const { data, error } = await supa.from('progress')
+  const { data, error } = await supa
+    .from('progress')
     .select('time_sec, done')
     .eq('episode_key', key)
     .maybeSingle();
@@ -363,41 +983,68 @@ async function loadProgress(key) {
 
 async function saveProgress() {
   const video = $('player');
-  if (!user || !cur || !video.duration) return;
-  const done = cur.done || video.currentTime / video.duration > 0.9;
+  if (!user || !cur || !video.duration || !Number.isFinite(video.duration)) return;
+  const done = cur.done || (video.currentTime / video.duration) > 0.9;
   cur.done = done;
-  const { error } = await supa.from('progress').upsert({
-    user_id: user.id,
-    episode_key: cur.key,
-    time_sec: video.currentTime,
-    done
-  }, { onConflict: 'user_id,episode_key' });
-  if (error) $('status').textContent = 'Не удалось сохранить прогресс: ' + error.message;
+  const { error } = await supa.from('progress').upsert(
+    {
+      user_id: user.id,
+      episode_key: cur.key,
+      time_sec: video.currentTime,
+      done
+    },
+    { onConflict: 'user_id,episode_key' }
+  );
+  if (error) {
+    $('status').textContent = 'Не удалось сохранить прогресс: ' + error.message;
+  }
 }
 
 /* ===== КОММЕНТАРИИ ===== */
 async function loadComments() {
   const box = $('comments');
   if (!curTitle) return;
-  const { data, error } = await supa.from('comments')
+  box.innerHTML = '<p class="muted">Загрузка комментариев…</p>';
+  const { data, error } = await supa
+    .from('comments')
     .select('body, created_at')
     .eq('title_id', curTitle)
     .order('created_at', { ascending: false })
     .limit(50);
-  if (error) { box.innerHTML = `<p class="muted">${esc(error.message)}</p>`; return; }
+
+  if (error) {
+    box.innerHTML = `<p class="error-text">${esc(error.message)}</p>`;
+    return;
+  }
+
   box.innerHTML = (data || []).map(c => `
-    <div class="item" style="display:block">
-      <div class="muted">${new Date(c.created_at).toLocaleString('ru-RU')}</div>
+    <div class="comment-item">
+      <div class="muted">${esc(new Date(c.created_at).toLocaleString('ru-RU'))}</div>
       <p>${esc(c.body)}</p>
-    </div>`).join('') || '<p class="muted">Комментариев пока нет</p>';
+    </div>
+  `).join('') || '<p class="muted">Комментариев пока нет</p>';
 }
 
 $('postComment').onclick = async () => {
-  if (!user) { $('authBox').classList.remove('hidden'); return; }
+  $('commentMsg').textContent = '';
+  if (!user) {
+    $('authMsg').textContent = 'Войдите в аккаунт, чтобы оставлять комментарии.';
+    $('authBox').classList.remove('hidden');
+    return;
+  }
   const body = $('commentText').value.trim();
   if (!body || !curTitle) return;
-  const { error } = await supa.from('comments').insert({ user_id: user.id, title_id: curTitle, body });
-  if (error) return alert(error.message);
+
+  const { error } = await supa.from('comments').insert({
+    user_id: user.id,
+    title_id: curTitle,
+    body
+  });
+
+  if (error) {
+    $('commentMsg').textContent = 'Ошибка отправки: ' + error.message;
+    return;
+  }
   $('commentText').value = '';
   loadComments();
 };
